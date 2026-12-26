@@ -12,7 +12,7 @@ use sdl3::sys::pixels::SDL_PixelFormat;
 pub use smooth_buffer::SmoothBuffer;
 pub use smooth_buffer::{Float, Num};
 
-pub use padstate::*;
+pub use tato_pad::*;
 pub use scaling::Scaling;
 
 pub use sdl3;
@@ -44,7 +44,7 @@ pub struct App {
     /// Set to true to quit App on the next update.
     pub quit_requested: bool,
     /// Tiny struct that contains the state of a virtual Gamepad.
-    pub pad: APad,
+    pub pad: AnaloguePad,
     /// Minimum sleep time when limiting fps. The smaller it is, the more accurate it will be,
     /// but some platforms (Windows...) seem to struggle with that.
     pub idle_increments_microsecs: u64,
@@ -178,7 +178,7 @@ impl App {
 
         Ok(Self {
             quit_requested: false,
-            pad: APad::new(),
+            pad: AnaloguePad::new(),
             idle_increments_microsecs: 100,
             print_fps_interval: None,
             bg_color: (0, 0, 0, 255),
@@ -363,7 +363,7 @@ impl App {
         self.pad.copy_current_to_previous_state();
 
         for event in self.events.poll_iter() {
-            use padstate::Button as butt;
+            use tato_pad::Button as butt;
             use sdl3::gamepad::Button::*;
             match event {
                 Event::ControllerAxisMotion { axis, value, .. } => {
@@ -644,7 +644,11 @@ impl App {
         if let Some(interval) = self.print_fps_interval {
             if self.last_second.elapsed().as_secs_f32() > interval {
                 self.last_second = Instant::now();
-                println!("FPS: {:.1}", (1.0 / self.elapsed_time));
+                println!("fps: {:.1}, elapsed: {:.2} ms, update: {:.2} ms",
+                    (1.0 / self.elapsed_time),
+                    self.elapsed_time * 1000.0,
+                    self.update_time_buffer.average() * 1000.0
+                );
             }
         }
 

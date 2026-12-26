@@ -9,11 +9,11 @@ documentation = "https://docs.rs/mini_sdl/latest/mini_sdl/"
 
 [dependencies]
 # padstate = "0.2.4"
-padstate = { path = "../padstate/" }
-smooth-buffer = "0.3.1"
+tato_pad = { path = "../tato/crates/pad/" }
+smooth-buffer = "0.3.2"
 
 [dependencies.sdl3]
-version = "0.14.21"
+version = "0.14.22"
 default-features = false
 features = ["unsafe_textures"]
 
